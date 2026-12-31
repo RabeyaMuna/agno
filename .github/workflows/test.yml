@@ -4,7 +4,8 @@ on: push
 
 jobs:
   style-check:
-    runs-on: ubuntu-latest
+    # ubuntu-latest is now Ubuntu 26.04, which has no Python 3.9 build for setup-python
+    runs-on: ubuntu-24.04
     strategy:
       matrix:
         python-version: ['3.9']
@@ -21,7 +22,11 @@ jobs:
         python-version: ${{ matrix.python-version }}
         cache: pip
     - name: Install dependencies
+      env:
+        # ruff and mypy are unpinned: install the releases of the code's date
+        PIP_UPLOADED_PRIOR_TO: '2025-08-25T20:32:03Z'
       run: |
+        env -u PIP_UPLOADED_PRIOR_TO python -m pip install --upgrade pip  # a pip that honours PIP_UPLOADED_PRIOR_TO
         python -m pip install --upgrade \
           pip setuptools wheel \
           ruff mypy pytest types-pyyaml
